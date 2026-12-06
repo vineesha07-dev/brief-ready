@@ -1,0 +1,99 @@
+/** Core data model: the "claim ledger".
+ *  Every point in a review is one LedgerItem. The key rule (enforced in lib/evidence.ts):
+ *  an item may only be Confirmed or Unclear if it quotes exact wording from the request. */
+
+export type Status = 'confirmed' | 'unclear' | 'missing'
+
+/** Each category is also a "decision" the brief needs an answer to. */
+export type Category =
+  | 'deliverable'
+  | 'pages'
+  | 'features'
+  | 'style'
+  | 'content'
+  | 'deadline'
+  | 'budget'
+  | 'platform'
+  | 'approval'
+  | 'quality'
+  | 'audience'
+  | 'other'
+
+export type Impact = 'high' | 'medium' | 'low'
+
+/** Where an item came from. "user" means the person edited or added it. */
+export type Origin = 'rules' | 'model' | 'user'
+
+/** An exact piece of the original request. start/end index into the request string. */
+export interface Evidence {
+  quote: string
+  start: number
+  end: number
+}
+
+/** A client reply pasted in after the first request. Resolution quotes point into its text. */
+export interface Reply {
+  id: string
+  text: string
+}
+
+/**
+ * How a client reply settled (or changed) a point. The quote must be exact wording from that reply,
+ * so "no quote, no Confirmed" still holds: the quote now comes from the reply instead of the request.
+ */
+export interface Resolution {
+  replyId: string
+  quote: string
+  start: number
+  end: number
+  value: string
+  /** What the point was before the reply. "new" means the first request did not have it at all. */
+  was: 'unclear' | 'missing' | 'confirmed' | 'new'
+  /** The point exactly as it was before the reply, so removing the reply can restore it. */
+  prev?: LedgerItem
+}
+
+/** Which checklist pack a point comes from, for example the online store checklist. */
+export interface PackRef {
+  id: string
+  decision: string
+  title: string
+}
+
+export interface LedgerItem {
+  id: string
+  status: Status
+  category: Category
+  /** Short title shown in the list, e.g. "Style direction". */
+  label: string
+  /** One plain sentence: what the request says, or what is unclear or missing. */
+  statement: string
+  /** Short value used in the brief for confirmed items, e.g. "5 pages" or "WordPress". */
+  value?: string
+  /** Required for confirmed and unclear items. Never present on missing items. */
+  evidence?: Evidence
+  /** Question to put to the client (for unclear and missing items). */
+  question?: string
+  /** How much the open decision affects scope, cost and deadline. */
+  impact: Impact
+  origin: Origin
+  /** Set when a client reply confirmed or changed this point. */
+  resolution?: Resolution
+  /** Set for points that come from a project-type checklist pack. */
+  pack?: PackRef
+}
+
+export type Engine = 'rules' | 'model' | 'rules-fallback'
+
+export interface Ledger {
+  /** The pasted request, unchanged. Evidence offsets refer to this exact string. */
+  request: string
+  items: LedgerItem[]
+  engine: Engine
+  /** Plain-language notes for the user, e.g. "The model was unavailable, so the basic review was used." */
+  notes: string[]
+  /** True when the text is too short, too long or not a project request. Then items is empty. */
+  insufficient?: boolean
+  /** Client replies pasted in after the first request. */
+  replies?: Reply[]
+}
