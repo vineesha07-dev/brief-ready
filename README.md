@@ -144,7 +144,7 @@ Requires Node.js 18 or newer.
 
 ```bash
 git clone https://github.com/vineesha07-dev/brief-ready
-cd briefready
+cd brief-ready
 npm install
 npm run dev        # http://localhost:5173
 ```
