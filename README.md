@@ -2,7 +2,7 @@
 
 **Turn a vague client request into a clear brief, and never invent a detail the client did not say.**
 
-**Live demo:** https://brief-ready-flax.vercel.app  
+**Live demo:** https://brief-ready-nzn4.vercel.app 
 
 ---
 
